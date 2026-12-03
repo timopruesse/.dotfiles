@@ -190,7 +190,8 @@ function tabsFixture({ machine = null, pane = "p1", hasHead = true, valid = true
   const world = { machine, pane, cwd: "/worktree/src", runs: [], git: [] };
   let deliver;
   const ctx = {
-    View: class {}, localStorage: { getItem: () => null },
+    View: class {}, ScrollHandle: { new: () => ({}) }, localStorage: { getItem: () => null },
+    checking: () => false,
     spaces: () => [{ id: "s1", active: true, machine: world.machine, folder: "/worktree" }],
     panes: () => world.pane ? [{ pane: world.pane, cwd: world.cwd }] : [],
     focused: () => world.pane ? { pane: world.pane, tab: "tb1" } : null,

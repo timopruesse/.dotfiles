@@ -52,10 +52,11 @@ class HerdrAppSetupTests(unittest.TestCase):
             self.assertFalse((self.target / name).is_symlink())
         self.assertEqual(set(self.snapshot()), {
             'keys.json', 'settings.json', 'layouts/dotfiles-main.json',
-            'mods/dotfiles-agents/main.js', 'mods/dotfiles-agents/mod.json',
             'mods/dotfiles-spaces/main.js', 'mods/dotfiles-spaces/mod.json',
             'mods/dotfiles-spaces/grouping.js',
             'mods/dotfiles-tabs/main.js', 'mods/dotfiles-tabs/mod.json',
+            'mods/dotfiles-tabs/sidebar.js',
+            'mods/dotfiles-tabs/foot-left.svg', 'mods/dotfiles-tabs/foot-right.svg',
             'mods/dotfiles-tabs/win-close.svg', 'mods/dotfiles-tabs/win-max.svg',
             'mods/dotfiles-tabs/win-min.svg', 'mods/dotfiles-tabs/win-restore.svg',
             'mods/dotfiles-changes/main.js', 'mods/dotfiles-changes/mod.json', 'mods/dotfiles-changes/diff.js',
@@ -202,12 +203,11 @@ class HerdrAppSetupTests(unittest.TestCase):
             for child in node.get('children', []):
                 visit(child)
         visit(layout)
-        for owned, shipped in (('dotfiles-spaces', 'spaces'), ('dotfiles-tabs', 'tabs'),
-                               ('dotfiles-agents', 'agents'), ('dotfiles-changes', 'changes')):
+        for owned, shipped in (('dotfiles-spaces', 'spaces'), ('dotfiles-tabs', 'sheet-tabs'),
+                               ('dotfiles-changes', 'changes')):
             self.assertIn(owned, mods)
             self.assertNotIn(shipped, mods)
-        for mod in ('workspace-chrome', 'files', 'dotfiles-prs', 'dotfiles-outputs',
-                    'workspace-status'):
+        for mod in ('sheet-side', 'files', 'dotfiles-prs', 'dotfiles-outputs'):
             self.assertIn(mod, mods)
         def find(node, wanted):
             if node.get('id') == wanted:
@@ -216,26 +216,30 @@ class HerdrAppSetupTests(unittest.TestCase):
                 if found := find(child, wanted):
                     return found
             return None
+        main_block = find(layout, 'main')
+        assert main_block is not None
+        self.assertEqual(main_block['content']['pane']['header']['content']['mod'], 'sheet-pane')
+        self.assertTrue(main_block['content']['pane']['header']['program_background'])
         panel = find(layout, 'panel-body')
         assert panel is not None
         self.assertEqual([c['id'] for c in panel['children']], ['files', 'changes', 'prs', 'outputs'])
         self.assertEqual(panel['children'][1]['content']['mod'], 'dotfiles-changes')
+        for child in panel['children']:
+            self.assertEqual(child['content'].get('props'), {'bare': True})
         for name in ('dotfiles-spaces', 'dotfiles-tabs', 'dotfiles-prs', 'dotfiles-outputs',
-                     'dotfiles-agents', 'dotfiles-changes'):
+                     'dotfiles-changes'):
             meta = json.loads((RESOURCES / f'mods/{name}/mod.json').read_text())
             self.assertEqual(meta['place'], 'none')
-        agents = (RESOURCES / 'mods/dotfiles-agents/main.js').read_text()
-        self.assertIn('mod: "dotfiles-agents"', agents)
-        self.assertNotIn('mod: "agents"', agents)
         keys = json.loads((RESOURCES / 'keys.json').read_text())['global']
         for n in range(1, 10):
             self.assertEqual(keys[f'ctrl-{n}'], f'space.select:{n}')
-            self.assertEqual(keys[f'alt-{n}'], f'dotfiles-agents.focus{n}')
+            self.assertEqual(keys[f'alt-{n}'], f'agent.select:{n}')
         tabs = (RESOURCES / 'mods/dotfiles-tabs/main.js').read_text()
         self.assertIn('panelButton("changes", "Changes", "mods/changes/changes.svg")', tabs)
         self.assertIn('panelButton("prs", "PRs", "mods/dotfiles-prs/pr.svg")', tabs)
         self.assertIn('panelButton("outputs", "Outputs", "mods/dotfiles-outputs/outputs.svg")', tabs)
         self.assertNotIn('mods/tabs/', tabs)
+        self.assertNotIn('mods/sheet-tabs/', tabs)
 
     def test_documented_home_override(self):
         self.target = self.home / 'alternate-app-home'

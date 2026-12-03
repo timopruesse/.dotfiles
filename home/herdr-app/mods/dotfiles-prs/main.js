@@ -11,7 +11,7 @@
 // clearing the panel, so a repository seen before comes back as it was, at once.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, TextareaState, Textarea, Scrollbar, v_virtual_list, VirtualListScrollHandle } from "gpui-base";
-import { spaces, panes, focused, exec, run, nextCommand, theme, settings, home, readTextFile, writeTextFile, watchFolder } from "herdr";
+import { spaces, panes, focused, exec, run, nextCommand, theme, settings, home, readTextFile, writeTextFile, watchFolder, props } from "herdr";
 import { rowsOf, sortRows, detailOf, pendingOf, reviewArgs, threadArgs, mergeArgs, draftArgs, parseDiff, diffRows, markersOf, remoteFor, reviewRefs, visibleThreads, editArgs, snippetOf, reviewFile, parseReviewFile, reviewEdits, plain, age, DETAIL_QUERY, PENDING_QUERY, DECISION, MERGE_METHODS } from "./prs.js";
 
 function location() {
@@ -733,12 +733,17 @@ export default class PullRequests extends View {
     const empty = error || (loading ? "Loading pull requests…" : s ? "No open pull requests" : "No folder");
     const note = s?.note ?? null;
     const files = Boolean(row && s.view === "files");
-    return v_flex().id("prs").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(13).track_focus(this.handle)
+    const bare = typeof props === "function" && props()?.bare === true;
+    return v_flex().id("prs").size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
+      .when(!bare, el => el.rounded(10).bg(t.background).border_1().border_color(t.border))
+      .track_focus(this.handle)
       .on_key_down((e, cx) => {
         if (e.key === "escape" && this.typing) { this.typing = false; this.handle.focus(); cx.stop_propagation(); cx.notify(); }
       })
-      .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
-        .child(div().font_semibold().child("Pull requests"))
+      .child(h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
+        .when(bare, el => el.text_size(12.5))
+        .when(!bare, el => el.border_b(1).border_color(t.border))
+        .child((bare ? div().font_medium() : div().font_semibold()).child("Pull requests"))
         .child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(`${rows.length} open`))
         .when(waiting > 0, (e) => e.child(this.chip(t, `${waiting} for you`, t.blocked)))
         .when(unsent > 0, (e) => e.child(this.chip(t, `${unsent} unsent`, t.accent)))

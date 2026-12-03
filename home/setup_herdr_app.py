@@ -8,13 +8,14 @@ import tempfile
 from pathlib import Path
 
 OWNED_RESOURCES = (
-    'mods/dotfiles-agents/mod.json',
-    'mods/dotfiles-agents/main.js',
     'mods/dotfiles-spaces/grouping.js',
     'mods/dotfiles-spaces/mod.json',
     'mods/dotfiles-spaces/main.js',
     'mods/dotfiles-tabs/mod.json',
     'mods/dotfiles-tabs/main.js',
+    'mods/dotfiles-tabs/sidebar.js',
+    'mods/dotfiles-tabs/foot-left.svg',
+    'mods/dotfiles-tabs/foot-right.svg',
     'mods/dotfiles-tabs/win-close.svg',
     'mods/dotfiles-tabs/win-max.svg',
     'mods/dotfiles-tabs/win-min.svg',

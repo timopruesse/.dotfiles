@@ -25,19 +25,22 @@ function element(asset) {
   return builder;
 }
 
-function fixture(sp, ps = [], storage = new Map()) {
+function fixture(sp, ps = [], storage = new Map(), opts = {}) {
   const calls = [];
   const sandbox = {
-    View: class {}, div: element, svg: element, h_flex: element, v_flex: element,
+    View: class {}, div: element, svg: element, image: element, h_flex: element, v_flex: element,
+    ScrollHandle: { new: () => ({ scroll_to_item() {} }) },
     spaces: () => sp, panes: () => ps, machines: () => [], groupRows,
+    checking: () => false, layoutOptions: () => opts, window: () => ({ visible: true, active: true }),
     run: (...args) => calls.push(args), openOverlay: args => calls.push(args),
-    shared: () => ({}), localStorage: {
+    shared: () => ({}), setShared: () => {}, localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
     },
   };
   vm.createContext(sandbox);
   vm.runInContext(main.replace(/^import .*;$/gm, "").replace(/export function/g, "function")
+    .replace(/export async function/g, "async function").replace(/export const/g, "const")
     .replace("export default class Spaces", "class Spaces") + "\nglobalThis.Sidebar = Spaces;", sandbox);
   const sidebar = new sandbox.Sidebar();
   sidebar.init({}, { spawn() {}, notify() {}, timer: { every() {} } });
@@ -48,7 +51,8 @@ function fixture(sp, ps = [], storage = new Map()) {
 function key(machine, folder) { return JSON.stringify([machine ?? null, folder]); }
 const theme = new Proxy({}, { get: (_target, key) => key });
 const plain = value => JSON.parse(JSON.stringify(value));
-const names = nodes => Array.from(nodes, node => node.data?.id ?? node.space);
+const idOf = node => node.data?.id ?? (node.data?.children?.length === 1 ? node.data.children[0]?.data?.id : undefined);
+const names = nodes => Array.from(nodes, node => idOf(node) ?? node.space);
 
 test("actual ordered adapter uses live cwd, machine-qualified Git, and original indices", () => {
   const sp = [
@@ -63,7 +67,7 @@ test("actual ordered adapter uses live cwd, machine-qualified Git, and original 
   sidebar.git[key(null, cwd)] = { repo, linked: false };
   const rows = sidebar.ordered();
   assert.deepEqual(plain(rows.map(r => [r.w.id, r.i, r.tree])), [
-    ["remote", 1, null], ["main", 2, null], ["child", 0, "└─"],
+    ["remote", 1, false], ["main", 2, false], ["child", 0, true],
   ]);
   assert.equal(rows[1].path, cwd);
   assert.deepEqual(plain(groupRows(rows).map(g => [g.id, g.rows.map(r => r.w.id)])), [
@@ -187,17 +191,21 @@ test("malformed saved owner folds default open or discard invalid entries", () =
 test("native row actions still target original id and global move index", () => {
   const sp = [{ id: "first", name: "First" }, { id: "second", name: "Second" }];
   const { sidebar, calls } = fixture(sp);
-  const node = sidebar.row({ w: sp[1], i: 1, g: null, tree: null }, theme);
+  const node = sidebar.row({ w: sp[1], i: 1, g: null, tree: false }, theme, "#3f74d9", -1, sp);
   const cx = { notify() {} };
+  sidebar.pressed = "second";
+  sidebar.over = "second";
   node.data.events.on_mouse_up(null, cx);
   assert.deepEqual(plain(calls.pop()), ["space.select", { id: "second" }]);
-  sidebar.pressed = 0;
+  sidebar.pressed = "first";
+  sidebar.over = "second";
   node.data.events.on_mouse_up(null, cx);
   assert.deepEqual(plain(calls.pop()), ["space.move", { id: "first", index: 2 }]);
   node.data.events.on_mouse_down();
-  assert.equal(calls.pop().props.target.id, "second");
-  const compact = sidebar.compact({ w: sp[1], i: 1 }, theme);
-  assert.equal(compact.data.children[0].data.children[0], "2");
-  compact.data.events.on_click();
+  const overlay = calls.pop();
+  assert.equal(overlay.mod, "sheet-side");
+  assert.equal(overlay.props.space, "second");
+  const compact = sidebar.compact({ w: sp[1], i: 1 }, theme, "#3f74d9");
+  compact.data.children[0].data.events.on_click();
   assert.deepEqual(plain(calls.pop()), ["space.select", { id: "second" }]);
 });

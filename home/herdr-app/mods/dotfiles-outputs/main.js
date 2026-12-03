@@ -7,7 +7,7 @@
 // click a file for a read-only preview, an image or an artifact to open it outside.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
-import { spaces, panes, focused, terminals, exec, readTextFile, theme, settings, window } from "herdr";
+import { spaces, panes, focused, terminals, exec, readTextFile, theme, settings, window, props } from "herdr";
 import { sessionOf, filterScript, parseOutputs, nameOf, placeOf, age, mermaidUrl, insideOf } from "./outputs.js";
 
 const LANG = { ts: "js", tsx: "js", mts: "js", cts: "js", jsx: "js", mjs: "js", toml: "yaml", jsonc: "json", svelte: "html", vue: "html" };
@@ -158,10 +158,14 @@ export default class Outputs extends View {
     const stop = (_e, cx) => cx.stop_propagation();
     const open = this.open;
     const title = open ? (open.kind === "diagram" ? `${open.lang} · ${open.title}` : open.path) : agent ? `${agent}${this.rows.length ? ` · ${this.rows.length}` : ""}` : "";
-    return v_flex().id("outputs").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(13)
-      .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
+    const bare = typeof props === "function" && props()?.bare === true;
+    return v_flex().id("outputs").size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
+      .when(!bare, el => el.rounded(10).bg(t.background).border_1().border_color(t.border))
+      .child(h_flex().h(bare ? 32 : 42).flex_none().px(14).gap(8).items_center()
+        .when(bare, el => el.text_size(12.5))
+        .when(!bare, el => el.border_b(1).border_color(t.border))
         .when(Boolean(open), (el) => el.child(div().id("outputs-back").w(20).cursor_pointer().text_color(t.muted).on_click((_e, cx) => { this.show(null); cx.notify(); }).child("←")))
-        .child(div().font_semibold().child("Outputs"))
+        .child((bare ? div().font_medium() : div().font_semibold()).child("Outputs"))
         .child(div().flex_1().min_w(0).truncate().text_right().text_size(12).text_color(t.dim).child(title))
         .when(open?.kind === "diagram" && open.lang === "mermaid", (el) => el.child(div().id("outputs-render").h(24).px(9).flex_none().flex().items_center().rounded(6).cursor_pointer().text_size(11.5).bg(t.raised).text_color(t.foreground)
           .hover((s) => s.opacity(0.85)).on_mouse_down("left", stop).on_click((_e, cx) => this.launch(mermaidUrl(open.code, settings().appearance !== "light"), cx)).child("Render")))

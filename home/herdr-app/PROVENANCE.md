@@ -1,47 +1,44 @@
 # Native Herdr source snapshots
 
 `mods/dotfiles-spaces/` and `layouts/dotfiles-main.json` are owned snapshots
-of the native Herdr app 0.1.7 resources. They were copied from the installed
-`mods/spaces/` and `layouts/main.json`, not cloned through the live app.
-The source app reported `herdr-app 0.1.7`.
+of the native Herdr app 0.1.19 resources (`mods/sheet-side/` spaces view and
+`layouts/main.json`), not cloned through the live app. The source app reported
+`herdr-app 0.1.19`.
 
 The original SHA-256 hashes are:
 
 | Shipped file | SHA-256 |
 | --- | --- |
-| `mods/spaces/main.js` | `f97d3b89741ad270b5927a3ed1f8310a08be95053152a491f8c40fa87acaa1e2` |
-| `mods/spaces/mod.json` | `8357ce89d375376872b6db414b9555b26936b2e9d61e44275dc2e2bfe2a5783e` |
-| `layouts/main.json` | `b4438dafcf1aa379b0d08b62a97af37b31bb63b9ff9e5537d1848a8f221bea7f` |
+| `layouts/main.json` | `08cdd5c44005cc9ab5c12ced4b085ecd10c9e3bf55b3db2873c03cd3c8e25036` |
+| `mods/sheet-side/main.js` | `26d8a6b07904366c9c413fa11a9f8baf4a3c1effc31307c4923a837ed944ad06` |
+| `mods/sheet-side/spaces.js` | `091f9f0a0aa4248fa9b60e745a772422fa1d1ff67f7b764a486996cf5d92ed9a` |
+| `mods/sheet-side/menus.js` | `9af45b03ea5c8481a7cb912a7f433217c48ca9b4069c98f03aff655c8fa2ee36` |
+| `mods/sheet-side/mod.json` | `e8e0a91d23a0addf19f9f4dab48f597f252a1d44e5063e4d6ae884a88cbf735d` |
 
-`mods/dotfiles-tabs/` is an owned snapshot of the shipped `mods/tabs/` from
-herdr-app 0.1.12 (`main.js`, `mod.json`, and the four `win-*.svg` icons):
+`mods/dotfiles-tabs/` is an owned snapshot of the shipped `mods/sheet-tabs/`
+from herdr-app 0.1.19 (`main.js`, `mod.json`, `sidebar.js`, `foot-left.svg`,
+`foot-right.svg`, plus the four `win-*.svg` icons from `mods/tabs/`):
 
 | Shipped file | SHA-256 |
 | --- | --- |
-| `mods/tabs/main.js` | `12d4ecc89dbf864d5a889f240adaea25590812e0be1835bbdb3e636fe14f51d3` |
-| `mods/tabs/mod.json` | `bd2a09edf56933dd318e75ce134b2c48aed56010b825f3c936f92a995e686c4d` |
+| `mods/sheet-tabs/main.js` | `8c3b49d3904d98d3008a16d4ddce8bde10ff2ff06d7f9f4ee69682731d2def8a` |
+| `mods/sheet-tabs/mod.json` | `ef07988dcd229c7f9197330896b048d35c73e6227fe41ed4996852f6db832d67` |
+| `mods/sheet-tabs/sidebar.js` | `a5d7ad9dd3fc0dcbcd0b4179c35e24bdb6853379d74ee7f4f69ca58f60a96833` |
+| `mods/sheet-tabs/foot-left.svg` | `c3adaea9799d41328ecc71017ded49e8b466c4e6caad8e36eb04595e5fda4982` |
+| `mods/sheet-tabs/foot-right.svg` | `81bba828496ef1a04633d7734075aca10d66384d569c98f03aff655c8fa2ee36` |
 | `mods/tabs/win-close.svg` | `bc46f314ea68818459856618e10f694e53cccd947b3069286f1988927e8a1fac` |
 | `mods/tabs/win-max.svg` | `d8f2df2b1c3b3416ab765be0ad0b6f453f4c89e0c01ac01e4e10bd12e01b109a` |
 | `mods/tabs/win-min.svg` | `c2f8d7d1e117f99b73970816877a926becb3da102cd706fd0f0ce1780259cd52` |
 | `mods/tabs/win-restore.svg` | `69ccde33c78d83ce39972ef129e158dd09fb19d3002bd709047801802fbad51d` |
 
-Its only changes are the header comment, its own `win-*.svg` asset paths, the
-always-offered `prs` and `outputs` panels, and their buttons beside Files and
-Changes.
+Its only changes are the header comment, its own `foot-*.svg` and `win-*.svg`
+asset paths, the `nvim` command (`Ctrl+Shift+D`), the always-offered `prs` and
+`outputs` panels (including their widths in responsive layout math), and their
+buttons beside Files and Changes.
 
-`mods/dotfiles-agents/` is an owned snapshot of the shipped `mods/agents/`
-from herdr-app 0.1.12 (`main.js` and `mod.json`):
-
-| Shipped file | SHA-256 |
-| --- | --- |
-| `mods/agents/main.js` | `8fd808ca158ac3a6861de0177ce5d07ef789c53ee5e9f827f1135f7bee27fb0d` |
-| `mods/agents/mod.json` | `9990dc9eb8ac4c956f1d6f49ff1bf1691dc7eae7a38865c82ef5b9b229839a20` |
-
-Its only changes are the header comment, the `nextCommand` import and loop
-in `init`, a `command()` method that maps `focus1` .. `focus9` to
-`pane.focus` on the nth drawn top-level agent, `this.order` recorded beside
-`setAgentOrder` in `render`, and the sort menu overlay opening
-`dotfiles-agents` instead of `agents`. The layout's agents block points at it.
+The agents block uses the shipped `sheet-side` (`part: "agents"`) mod directly;
+`alt-1`..`alt-9` bind to the built-in `agent.select:1`..`agent.select:9`
+commands introduced in herdr-app 0.1.18.
 
 `mods/dotfiles-changes/` is an owned snapshot of the shipped `mods/changes/`
 from herdr-app 0.1.17 (`main.js` and `mod.json`):
@@ -59,8 +56,9 @@ The layout keeps the `changes` child ID, and the tab bar uses the shipped icon.
 not a clone of it. `mods/dotfiles-outputs/` is original code; its preview
 reader mirrors the shipped `files` mod's.
 
-The layout points to the owned spaces, agents, tabs, and Changes mods and adds
-`prs` and `outputs` children to the `panel-body` stack. The grouped sidebar
+The layout points to the owned spaces, tabs, and Changes mods, keeps the
+shipped `sheet-side` (top, agents, footer) and `sheet-pane` mods, and adds
+`prs` and `outputs` children (all with `bare: true`) to the `panel-body` stack. The grouped sidebar
 retains shipped Git refresh, machine state, worktree nesting, rows,
 menus, dragging, compact numbering, and shared colors. Its additions are
 `grouping.js`, row location fields, and collapsible owner section rendering.

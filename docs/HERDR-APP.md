@@ -26,16 +26,14 @@ The installer manages these preferences:
 - `settings.json` sets `sounds.enabled` to `false` and `appearance` to `"dark"`.
 - `keys.json` binds global `ctrl-1` through `ctrl-9` to `space.select:1`
   through `space.select:9`, and global `alt-1` through `alt-9` to
-  `dotfiles-agents.focus1` through `dotfiles-agents.focus9`.
+  `agent.select:1` through `agent.select:9`.
 
 Existing fonts, other sound settings, and unrelated keys stay intact.
 The app ships Alt+1 through Alt+9 as space bindings; the installer replaces
 them, so Ctrl+digits select spaces and Alt+digits select agents, as in the
-TUI. Alt+digits only act while the `dotfiles-main` layout shows the owned
-agents mod; on the shipped layout they do nothing. Ctrl+digits and
-Alt+digits no longer reach the terminal when these global bindings apply.
-A more specific terminal, layout, or mod binding can override a global
-binding.
+TUI. Ctrl+digits and Alt+digits no longer reach the terminal when these global
+bindings apply. A more specific terminal, layout, or mod binding can override a
+global binding.
 
 Alt+n shows the nth top-level agent in the order the agents list draws it:
 pinned agents first, then the chosen sort (priority or grouped by space).
@@ -57,23 +55,23 @@ not across the whole install. Rerun setup after an interrupted install.
 
 The installer copies only these owned resources:
 
-- `mods/dotfiles-agents/main.js` and `mod.json`
 - `mods/dotfiles-spaces/main.js`
 - `mods/dotfiles-spaces/grouping.js`
 - `mods/dotfiles-spaces/mod.json`
-- `mods/dotfiles-tabs/main.js`, `mod.json`, and `win-*.svg`
+- `mods/dotfiles-tabs/main.js`, `sidebar.js`, `mod.json`, `foot-*.svg`, and `win-*.svg`
 - `mods/dotfiles-changes/main.js`, `diff.js`, and `mod.json`
 - `mods/dotfiles-prs/main.js`, `prs.js`, `mod.json`, and `pr.svg`
 - `mods/dotfiles-outputs/main.js`, `outputs.js`, `mod.json`, `outputs.svg`, and `diagram.svg`
 - `layouts/dotfiles-main.json`
 
-The custom layout is a snapshot of the shipped main layout. Its spaces block
-uses the grouped sidebar mod, its agents block uses the owned agents clone
-(the shipped list plus the Alt+digit key commands), its tab bar uses the
-owned tab bar clone, and its side panel stack uses the owned Changes panel
-and adds `prs` and `outputs` after it. Menus, pane headers, Files, and window
-chrome continue to use the shipped mods. The custom mods have `place: "none"`,
-so installation does not dock another sidebar.
+The custom layout is a snapshot of the shipped 0.1.19 main layout (rounded
+sheet surface, program-colored active tabs and pane headers, space color/letter
+marks, and layout Look options). Its spaces block uses the grouped sidebar mod,
+its tab bar uses the owned `sheet-tabs` clone, and its side panel stack uses
+the owned Changes panel and adds `prs` and `outputs` after it (all with
+`bare: true`). Sidebar top/agents/footer (`sheet-side`), pane headers
+(`sheet-pane`), menus, and Files continue to use the shipped mods. The custom
+mods have `place: "none"`, so installation does not dock another sidebar.
 
 After installing, check the mod and explicitly select the custom layout:
 
@@ -140,7 +138,7 @@ python3 -m unittest discover -s tests -p 'test_herdr_app_setup.py' -v
 node --test tests/test_herdr_app_*.mjs
 stage=$(mktemp -d)
 HERDR_APP_HOME="$stage" python3 home/setup_herdr_app.py
-for mod in dotfiles-agents dotfiles-spaces dotfiles-tabs dotfiles-changes dotfiles-prs dotfiles-outputs; do
+for mod in dotfiles-spaces dotfiles-tabs dotfiles-changes dotfiles-prs dotfiles-outputs; do
   HERDR_APP_HOME="$stage" herdr-app check "$stage/mods/$mod"
 done
 ```
