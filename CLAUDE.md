@@ -26,6 +26,7 @@ home/             # Symlinked to ~ — contains all user config files
   .config/herdr-core/templates/  # hc worker/reviewer templates for sub-agents
   herdr-app/      # Owned native Herdr app resources (grouped sidebar, tab bar, PR + Outputs panels)
   setup_pi.py     # Links resources + merges managed defaults; preserves other state
+  setup_claude.py # Links .claude/settings.json + hooks/* into ~/.claude; preserves other state
   skills/         # Portable Herdr and architecture skills
   .claude/        # Independent client preferences + Herdr/AWS hooks (hc-session-label labels the pane)
   .cursor/        # Independent client preferences, MCP + Herdr/AWS hooks
