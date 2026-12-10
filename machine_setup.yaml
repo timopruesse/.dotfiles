@@ -480,10 +480,8 @@ tasks:
         commands: []
         install:
         - herdr integration install pi
-        - herdr integration install opencode
         update:
         - herdr integration install pi
-        - herdr integration install opencode
         uninstall: []
         shell: null
         env: {}

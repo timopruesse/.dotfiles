@@ -198,5 +198,4 @@ unfunction _dotfiles_cache_source
 [ -f "$HOME/.machine_setup/schedule_hook.sh" ] && . "$HOME/.machine_setup/schedule_hook.sh"
 # <<< machine_setup schedule hook <<<
 
-# opencode
-export PATH=/home/timo/.opencode/bin:$PATH
+export GITHUB_PACKAGES_TOKEN=$(gh auth token)
