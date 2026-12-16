@@ -1,4 +1,4 @@
-[[ "$(uname)" != "Darwin" ]] && return
+[[ $OSTYPE != darwin* ]] && return
 
 alias upgrade="brew update && brew upgrade && brew cleanup"
 

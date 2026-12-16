@@ -1,26 +1,60 @@
+# Cache `cmd` stdout and source it. Regenerate when $bin is newer than the
+# cache (or the cache is missing). Avoids re-running init generators every
+# interactive shell.
+_dotfiles_cache_source() {
+  local cache=$1 bin=$2
+  shift 2
+  [[ -n $bin && -x $bin ]] || return 0
+  if [[ ! -s $cache || $bin -nt $cache ]]; then
+    mkdir -p "${cache:h}"
+    "$@" >|"$cache" || {
+      rm -f "$cache"
+      return 1
+    }
+  fi
+  source "$cache"
+}
+
 # Homebrew PATH — must run for every interactive shell (including Cursor Agent,
 # which returns early below). .zprofile alone is not enough: non-login terminals
 # skip it, and macOS path_helper puts /etc/paths (/usr/bin) ahead of
 # /etc/paths.d/homebrew.
-if [[ -x /opt/homebrew/bin/brew ]]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [[ -x /usr/local/bin/brew ]]; then
-  eval "$(/usr/local/bin/brew shellenv)"
-elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-fi
+# `brew shellenv` costs ~25-60 ms and its output is static per prefix, so it is
+# cached. Like brew itself, do nothing when bin + sbin already lead PATH; the
+# cache is generated with a bare PATH because brew prints nothing otherwise.
+() {
+  local prefix
+  for prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
+    [[ -x $prefix/bin/brew ]] || continue
+    [[ $path[1] == $prefix/bin && $path[2] == $prefix/sbin ]] && return
+    _dotfiles_cache_source \
+      "${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/brew_shellenv${prefix//\//_}.zsh" \
+      "$prefix/bin/brew" \
+      env PATH=/usr/bin:/bin "$prefix/bin/brew" shellenv zsh \
+      || eval "$("$prefix/bin/brew" shellenv)"
+    return
+  done
+}
 
 # Cursor Agent tool shells: skip interactive config (keychain, prompt, plugins).
 # Heavy rc loading breaks command-completion detection and can leave the CLI
 # unable to exit cleanly.
 # https://forum.cursor.com/t/guide-fix-cursor-agent-terminal-hangs-caused-by-zshrc/107260
 if [[ -n "$CURSOR_AGENT" ]]; then
+  unfunction _dotfiles_cache_source
   return
 fi
 
-# load identity — --quick skips when the agent already holds a key;
-# --eval points this shell at keychain's agent (not e.g. macOS launchd's empty sock)
-eval "$(keychain --quiet add --eval --quick ~/.ssh/id_rsa)"
+# load identity. Fast path (~10 ms): reuse the agent keychain recorded for this
+# host when it is alive and already holds a key. Otherwise run keychain
+# (~130 ms) — --quick skips when the agent already holds a key; --eval points
+# this shell at keychain's agent (not e.g. macOS launchd's empty sock).
+() {
+  local env=~/.keychain/${HOST}-sh
+  [[ -r $env ]] && source "$env"
+  [[ -S $SSH_AUTH_SOCK ]] && ssh-add -l &>/dev/null && return
+  eval "$(keychain --quiet add --eval --quick ~/.ssh/id_rsa)"
+}
 
 # history (replaces oh-my-zsh defaults)
 HISTFILE=~/.zsh_history
@@ -86,23 +120,6 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # atuin binary (official installer → ~/.atuin/bin; shell init is below)
 export PATH="$HOME/.atuin/bin:$PATH"
-
-# Cache `cmd` stdout and source it. Regenerate when $bin is newer than the
-# cache (or the cache is missing). Avoids re-running init generators every
-# interactive shell.
-_dotfiles_cache_source() {
-  local cache=$1 bin=$2
-  shift 2
-  [[ -n $bin && -x $bin ]] || return 0
-  if [[ ! -s $cache || $bin -nt $cache ]]; then
-    mkdir -p "${cache:h}"
-    "$@" >|"$cache" || {
-      rm -f "$cache"
-      return 1
-    }
-  fi
-  source "$cache"
-}
 
 # fnm (replaces nvm). `fnm env` mints a unique FNM_MULTISHELL_PATH per shell,
 # so the full eval cannot be cached. Recreate the symlink here (cheap) and

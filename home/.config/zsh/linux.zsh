@@ -1,4 +1,4 @@
-[[ "$(uname)" != "Linux" ]] && return
+[[ $OSTYPE != linux* ]] && return
 
 alias trim_vdisk="sudo fstrim -av"
 alias clean_snaps="sudo ~/clean_snaps.sh"
