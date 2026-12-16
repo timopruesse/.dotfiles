@@ -84,6 +84,7 @@ class HerdrAppSetupTests(unittest.TestCase):
         expected_settings = json.loads(originals[settings])
         expected_settings['sounds']['enabled'] = False
         expected_settings['appearance'] = 'dark'
+        expected_settings['font'] = 'MesloLGS Nerd Font Mono'
         self.assertEqual(self.read('settings.json'), expected_settings)
         expected_keys = json.loads(originals[keys])
         managed_keys = json.loads((RESOURCES / 'keys.json').read_text())

@@ -2,5 +2,6 @@
   "sounds": {
     "enabled": false
   },
-  "appearance": "dark"
+  "appearance": "dark",
+  "font": "MesloLGS Nerd Font Mono"
 }

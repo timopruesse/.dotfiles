@@ -23,12 +23,14 @@ resources below.
 
 The installer manages these preferences:
 
-- `settings.json` sets `sounds.enabled` to `false` and `appearance` to `"dark"`.
+- `settings.json` sets `sounds.enabled` to `false`, `appearance` to `"dark"`,
+  and the terminal `font` to `"MesloLGS Nerd Font Mono"` (installed by
+  `oh-my-posh font install meslo` in `machine_setup.yaml`).
 - `keys.json` binds global `ctrl-1` through `ctrl-9` to `space.select:1`
   through `space.select:9`, and global `alt-1` through `alt-9` to
   `agent.select:1` through `agent.select:9`.
 
-Existing fonts, other sound settings, and unrelated keys stay intact.
+Font size, other sound settings, and unrelated keys stay intact.
 The app ships Alt+1 through Alt+9 as space bindings; the installer replaces
 them, so Ctrl+digits select spaces and Alt+digits select agents, as in the
 TUI. Ctrl+digits and Alt+digits no longer reach the terminal when these global
