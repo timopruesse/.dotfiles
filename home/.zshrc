@@ -1,8 +1,12 @@
-# Cache `cmd` stdout and source it. Regenerate when $bin is newer than the
-# cache (or the cache is missing). Avoids re-running init generators every
-# interactive shell.
+# Dedupe PATH/FPATH (first occurrence wins) so the prepends below and nested
+# shells do not pile up duplicate entries.
+typeset -U path fpath
+
+# Source the cached stdout of an init generator: `<name> <bin> <cmd...>`.
+# Regenerates when <bin> is newer than the cache (or the cache is missing);
+# no-op when <bin> is not installed. Avoids re-running generators every shell.
 _dotfiles_cache_source() {
-  local cache=$1 bin=$2
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/$1.zsh" bin=$2
   shift 2
   [[ -n $bin && -x $bin ]] || return 0
   if [[ ! -s $cache || $bin -nt $cache ]]; then
@@ -15,21 +19,21 @@ _dotfiles_cache_source() {
   source "$cache"
 }
 
-# Homebrew PATH — must run for every interactive shell (including Cursor Agent,
+# Homebrew env — must run for every interactive shell (including Cursor Agent,
 # which returns early below). .zprofile alone is not enough: non-login terminals
 # skip it, and macOS path_helper puts /etc/paths (/usr/bin) ahead of
 # /etc/paths.d/homebrew.
 # `brew shellenv` costs ~25-60 ms and its output is static per prefix, so it is
-# cached. Like brew itself, do nothing when bin + sbin already lead PATH; the
-# cache is generated with a bare PATH because brew prints nothing otherwise.
+# cached (.zprofile reads the same cache). Skipped when brew already precedes
+# /usr/bin; the cache is generated with a bare PATH because brew prints nothing
+# when it already leads.
 () {
   local prefix
   for prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
     [[ -x $prefix/bin/brew ]] || continue
-    [[ $path[1] == $prefix/bin && $path[2] == $prefix/sbin ]] && return
-    _dotfiles_cache_source \
-      "${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/brew_shellenv${prefix//\//_}.zsh" \
-      "$prefix/bin/brew" \
+    [[ $HOMEBREW_PREFIX == $prefix ]] \
+      && (( ${path[(i)$prefix/bin]} < ${path[(i)/usr/bin]} )) && return
+    _dotfiles_cache_source "brew_shellenv${prefix//\//_}" "$prefix/bin/brew" \
       env PATH=/usr/bin:/bin "$prefix/bin/brew" shellenv zsh \
       || eval "$("$prefix/bin/brew" shellenv)"
     return
@@ -41,7 +45,6 @@ _dotfiles_cache_source() {
 # unable to exit cleanly.
 # https://forum.cursor.com/t/guide-fix-cursor-agent-terminal-hangs-caused-by-zshrc/107260
 if [[ -n "$CURSOR_AGENT" ]]; then
-  unfunction _dotfiles_cache_source
   return
 fi
 
@@ -56,13 +59,13 @@ fi
   eval "$(keychain --quiet add --eval --quick ~/.ssh/id_rsa)"
 }
 
-# history (replaces oh-my-zsh defaults)
+# history
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
 
-# command auto-correction (was OMZ ENABLE_CORRECTION="true")
+# command auto-correction
 setopt correct
 alias bun='nocorrect bun'
 
@@ -94,91 +97,45 @@ done
 # customize auto suggestions
 export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#82909b"
 
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
 export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='mvim'
-# fi
 export VISUAL=nvim
 export EDITOR=$VISUAL
 
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# pipx / atuin binaries (atuin shell init is below)
+path=("$HOME/.atuin/bin" "$HOME/.local/bin" $path)
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-
-# added by pipx (https://github.com/cs01/pipx)
-export PATH="$HOME/.local/bin:$PATH"
-
-# atuin binary (official installer → ~/.atuin/bin; shell init is below)
-export PATH="$HOME/.atuin/bin:$PATH"
-
-# fnm (replaces nvm). `fnm env` mints a unique FNM_MULTISHELL_PATH per shell,
-# so the full eval cannot be cached. Recreate the symlink here (cheap) and
-# cache only the static exports + use-on-cd hook.
+# fnm. `fnm env` mints a unique FNM_MULTISHELL_PATH per shell, so the full
+# eval cannot be cached. Create the multishell symlink here (builtins, no
+# forks) and cache only the static exports + use-on-cd hook. Falls back to the
+# full `fnm env` when there is no default alias yet or the cache cannot be
+# written.
 if (( $+commands[fnm] )); then
   () {
-    local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
-    local cache="$cache_dir/fnm_static.zsh"
-    local fnm_bin=${commands[fnm]}
-    local fnm_dir="${FNM_DIR:-$HOME/.local/share/fnm}"
-    local default="$fnm_dir/aliases/default"
-    local state="${XDG_STATE_HOME:-$HOME/.local/state}/fnm_multishells"
-    local multi="$state/$$_${EPOCHREALTIME//./}"
-
-    mkdir -p "$state"
+    local default="${FNM_DIR:-$HOME/.local/share/fnm}/aliases/default"
+    local multi="${XDG_STATE_HOME:-$HOME/.local/state}/fnm_multishells/$$"
     if [[ -e $default || -L $default ]]; then
-      ln -sfn "$default" "$multi"
-    else
-      # Fall back to full fnm env when no default alias exists yet.
-      eval "$(fnm env --use-on-cd --shell zsh)"
-      return
+      zmodload -F zsh/files b:zf_mkdir b:zf_ln
+      zf_mkdir -p "${multi:h}"
+      zf_ln -sfn "$default" "$multi"
+      export FNM_MULTISHELL_PATH=$multi
+      path=("$multi/bin" $path)
+      # PATH / MULTISHELL lines are dropped from the cache — set above.
+      _dotfiles_cache_source fnm_static "${commands[fnm]}" sh -c \
+        "fnm env --use-on-cd --shell zsh | grep -Ev '^export (PATH|FNM_MULTISHELL_PATH)='" \
+        && return
     fi
-    export FNM_MULTISHELL_PATH=$multi
-    path=("$multi/bin" $path)
-
-    if [[ ! -s $cache || $fnm_bin -nt $cache ]]; then
-      mkdir -p "$cache_dir"
-      # Drop PATH / MULTISHELL lines — we set those above. Cache-miss still
-      # runs fnm once (and leaves one orphan multishell); hits are free.
-      fnm env --use-on-cd --shell zsh \
-        | grep -Ev '^(export PATH=|export FNM_MULTISHELL_PATH=)' >|"$cache" \
-        || {
-          rm -f "$cache"
-          eval "$(fnm env --use-on-cd --shell zsh)"
-          return
-        }
-    fi
-    source "$cache"
+    eval "$(fnm env --use-on-cd --shell zsh)"
   }
 fi
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
-# bun
+# bun / deno / pnpm
 export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# deno
 export DENO_INSTALL="$HOME/.deno"
-export PATH="$DENO_INSTALL/bin:$PATH"
-
-# pnpm
 export PNPM_HOME="${PNPM_HOME:-$HOME/.local/share/pnpm}"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
+path=("$PNPM_HOME" "$DENO_INSTALL/bin" "$BUN_INSTALL/bin" $path)
 
 # open buffer line in editor
 autoload -Uz edit-command-line
@@ -187,21 +144,10 @@ bindkey '^x^e' edit-command-line
 
 # zoxide / atuin: cache generated init (safe — output is static per binary)
 export _ZO_DOCTOR=0
-if (( $+commands[zoxide] )); then
-  _dotfiles_cache_source \
-    "${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/zoxide_init.zsh" \
-    "${commands[zoxide]}" \
-    zoxide init zsh
-fi
+_dotfiles_cache_source zoxide_init "${commands[zoxide]}" zoxide init zsh
+_dotfiles_cache_source atuin_init "${commands[atuin]}" atuin init zsh
 
-if (( $+commands[atuin] )); then
-  _dotfiles_cache_source \
-    "${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/atuin_init.zsh" \
-    "${commands[atuin]}" \
-    atuin init zsh
-fi
-
-# Oh My Posh (replaces Powerlevel10k). Do not cache `init` stdout: with
+# Oh My Posh. Do not cache `init` stdout: with
 # async:true it is a precmd wrapper that sources
 # ~/.cache/oh-my-posh/init.<hash>.zsh written as a side effect. Caching the
 # wrapper leaves a stale path after that file is pruned (precmd:source: no
@@ -210,7 +156,6 @@ if (( $+commands[oh-my-posh] )); then
   eval "$(oh-my-posh init zsh --config "${HOME}/.config/ohmyposh/catppuccin.omp.json")"
 fi
 
-unfunction _dotfiles_cache_source
 # >>> machine_setup schedule hook >>>
 [ -f "$HOME/.machine_setup/schedule_hook.sh" ] && . "$HOME/.machine_setup/schedule_hook.sh"
 # <<< machine_setup schedule hook <<<

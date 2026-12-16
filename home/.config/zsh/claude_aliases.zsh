@@ -48,7 +48,6 @@ function cpi() {
   if [ ! -t 0 ]; then
     input=$(cat)
   fi
-  local instruction="$*"
   # Strip override flags from the prompt; re-pass them to the launcher.
   local force_flags=()
   local prompt_parts=()
@@ -58,7 +57,7 @@ function cpi() {
       *) prompt_parts+=("$arg") ;;
     esac
   done
-  instruction="${prompt_parts[*]}"
+  local instruction="${prompt_parts[*]}"
 
   local prompt=""
   if [ -n "$instruction" ] && [ -n "$input" ]; then

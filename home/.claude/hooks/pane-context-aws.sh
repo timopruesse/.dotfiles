@@ -17,6 +17,12 @@ hook_input_file="$(mktemp "${TMPDIR:-/tmp}/pane-context-claude.XXXXXX")" || exit
 trap 'rm -f "$hook_input_file"' EXIT HUP INT TERM
 cat >"$hook_input_file" 2>/dev/null || true
 
+# Cheap pre-filter: both actions only ever act on commands naming an AWS-ish
+# tool (inject-prefix) or a profile (parse-aws-from-command). Skip the python3
+# + pane_context.sh round trip (~150 ms per Bash call) for everything else.
+# Deliberately a superset of the patterns in pane_context.sh.
+grep -qE 'aws|AWS_|--profile|awless|terraform|tofu|terragrunt|cdk|sam|pulumi' "$hook_input_file" || exit 0
+
 python3 - "$action" "$PANE_CONTEXT" "$hook_input_file" <<'PY'
 import json
 import subprocess
