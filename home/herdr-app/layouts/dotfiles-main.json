@@ -413,16 +413,6 @@
                               "bare": true
                             }
                           }
-                        },
-                        {
-                          "id": "outputs",
-                          "type": "block",
-                          "content": {
-                            "mod": "dotfiles-outputs",
-                            "props": {
-                              "bare": true
-                            }
-                          }
                         }
                       ]
                     }

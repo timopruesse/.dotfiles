@@ -1,5 +1,5 @@
-// Owned clone of the shipped `sheet-tabs` mod (herdr-app 0.1.19): adds PRs and Outputs
-// panel buttons and hosts the Changes shortcut even when its panel is hidden.
+// Owned clone of the shipped `sheet-tabs` mod (herdr-app 0.1.19): adds a PRs
+// panel button and hosts the Changes shortcut even when its panel is hidden.
 import { View, div, svg, image } from "gpui-kit";
 import { Button, h_flex, Scrollbar, ScrollHandle } from "gpui-base";
 import { spaces, panes, focused, checking, exec, run, nextCommand, notify, openOverlay, theme, window, shared, setShared, layout, settings } from "herdr";
@@ -205,8 +205,8 @@ export default class Tabs extends View {
       this.selectedIndex = active;
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
-    // The PRs and Outputs panels are always offered; the welcome screen only knows Files and Changes.
-    const enabled = [...new Set([...(shared("workspace.panels") ?? ["files", "changes"]), "prs", "outputs"])];
+    // The PRs panel is always offered; the welcome screen only knows Files and Changes.
+    const enabled = [...new Set([...(shared("workspace.panels") ?? ["files", "changes"]), "prs"])];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -219,9 +219,8 @@ export default class Tabs extends View {
     // Keep room for the active tab before giving any of it to the panels.
     const panelWidths = (enabled.includes("files") ? 64 : 0)
       + (enabled.includes("changes") ? 86 : 0)
-      + (enabled.includes("prs") ? 56 : 0)
-      + (enabled.includes("outputs") ? 82 : 0);
-    const iconWidths = enabled.filter(panel => ["files", "changes", "prs", "outputs"].includes(panel)).length * 32;
+      + (enabled.includes("prs") ? 56 : 0);
+    const iconWidths = enabled.filter(panel => ["files", "changes", "prs"].includes(panel)).length * 32;
     const panelLabels = tabRoom >= 110 + panelWidths;
     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -312,7 +311,6 @@ export default class Tabs extends View {
         .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
         .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
         .when(panelIcons && enabled.includes("prs"), el => el.child(panelButton("prs", "PRs", "mods/dotfiles-prs/pr.svg")))
-        .when(panelIcons && enabled.includes("outputs"), el => el.child(panelButton("outputs", "Outputs", "mods/dotfiles-outputs/outputs.svg")))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

@@ -62,8 +62,6 @@ class HerdrAppSetupTests(unittest.TestCase):
             'mods/dotfiles-changes/main.js', 'mods/dotfiles-changes/mod.json', 'mods/dotfiles-changes/diff.js',
             'mods/dotfiles-prs/main.js', 'mods/dotfiles-prs/mod.json',
             'mods/dotfiles-prs/prs.js', 'mods/dotfiles-prs/pr.svg',
-            'mods/dotfiles-outputs/main.js', 'mods/dotfiles-outputs/mod.json',
-            'mods/dotfiles-outputs/outputs.js', 'mods/dotfiles-outputs/outputs.svg', 'mods/dotfiles-outputs/diagram.svg',
         })
 
     def test_preserves_nested_settings_keys_and_app_state_with_backups(self):
@@ -208,7 +206,7 @@ class HerdrAppSetupTests(unittest.TestCase):
                                ('dotfiles-changes', 'changes')):
             self.assertIn(owned, mods)
             self.assertNotIn(shipped, mods)
-        for mod in ('sheet-side', 'files', 'dotfiles-prs', 'dotfiles-outputs'):
+        for mod in ('sheet-side', 'files', 'dotfiles-prs'):
             self.assertIn(mod, mods)
         def find(node, wanted):
             if node.get('id') == wanted:
@@ -223,12 +221,11 @@ class HerdrAppSetupTests(unittest.TestCase):
         self.assertTrue(main_block['content']['pane']['header']['program_background'])
         panel = find(layout, 'panel-body')
         assert panel is not None
-        self.assertEqual([c['id'] for c in panel['children']], ['files', 'changes', 'prs', 'outputs'])
+        self.assertEqual([c['id'] for c in panel['children']], ['files', 'changes', 'prs'])
         self.assertEqual(panel['children'][1]['content']['mod'], 'dotfiles-changes')
         for child in panel['children']:
             self.assertEqual(child['content'].get('props'), {'bare': True})
-        for name in ('dotfiles-spaces', 'dotfiles-tabs', 'dotfiles-prs', 'dotfiles-outputs',
-                     'dotfiles-changes'):
+        for name in ('dotfiles-spaces', 'dotfiles-tabs', 'dotfiles-prs', 'dotfiles-changes'):
             meta = json.loads((RESOURCES / f'mods/{name}/mod.json').read_text())
             self.assertEqual(meta['place'], 'none')
         keys = json.loads((RESOURCES / 'keys.json').read_text())['global']
@@ -238,7 +235,7 @@ class HerdrAppSetupTests(unittest.TestCase):
         tabs = (RESOURCES / 'mods/dotfiles-tabs/main.js').read_text()
         self.assertIn('panelButton("changes", "Changes", "mods/changes/changes.svg")', tabs)
         self.assertIn('panelButton("prs", "PRs", "mods/dotfiles-prs/pr.svg")', tabs)
-        self.assertIn('panelButton("outputs", "Outputs", "mods/dotfiles-outputs/outputs.svg")', tabs)
+        self.assertNotIn('outputs', tabs)
         self.assertNotIn('mods/tabs/', tabs)
         self.assertNotIn('mods/sheet-tabs/', tabs)
 

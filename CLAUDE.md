@@ -18,32 +18,6 @@ There is no Makefile or shell install script. The system is orchestrated via `ma
 
 To apply dotfiles changes: the `home/` directory contents are symlinked to `~`, so edits here take effect immediately. For `etc/wsl.conf` or `terminal/settings.json`, those are **copied** (not symlinked) by the setup tool.
 
-## Repository Structure
-
-```
-home/             # Symlinked to ~ — contains all user config files
-  .pi/agent/      # Active Pi instructions, prompt templates, hc-session-label extension
-  .config/herdr-core/templates/  # hc worker/reviewer templates for sub-agents
-  herdr-app/      # Owned native Herdr app resources (grouped sidebar, tab bar, PR + Outputs panels)
-  setup_pi.py     # Links resources + merges managed defaults; preserves other state
-  setup_claude.py # Links .claude/settings.json + hooks/* into ~/.claude; preserves other state
-  skills/         # Portable Herdr and architecture skills
-  .claude/        # Independent client preferences + Herdr/AWS hooks (hc-session-label labels the pane)
-  .cursor/        # Independent client preferences, MCP + Herdr/AWS hooks
-  .gemini/        # Independent client preferences, MCP + Herdr hooks
-  .config/nvim/   # Neovim config (Lua, Lazy.nvim-based)
-  .config/herdr/  # Herdr config + coding_agent_resolve/herdr/launch scripts
-  .config/ohmyposh/ # Oh My Posh theme (Catppuccin); Meslo via `oh-my-posh font install meslo`
-  .zshrc          # Zsh shell config
-  .gitconfig*     # Git config with conditional includes per directory / remote
-  *.sh            # Utility scripts (lazygit installer, etc.)
-terminal/         # Windows Terminal settings (copied, not symlinked)
-etc/              # System config (wsl.conf — requires copy with sudo)
-CONTEXT.md                   # Active configuration and workflow glossary
-machine_setup.yaml           # Main setup orchestration
-personal_repositories.yaml   # Clones personal repos after setup
-```
-
 ## Neovim Configuration
 
 The Neovim config lives under `home/.config/nvim/` (Lazy.nvim-based). Its

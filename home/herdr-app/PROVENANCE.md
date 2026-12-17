@@ -32,9 +32,9 @@ from herdr-app 0.1.19 (`main.js`, `mod.json`, `sidebar.js`, `foot-left.svg`,
 | `mods/tabs/win-restore.svg` | `69ccde33c78d83ce39972ef129e158dd09fb19d3002bd709047801802fbad51d` |
 
 Its only changes are the header comment, its own `foot-*.svg` and `win-*.svg`
-asset paths, the `nvim` command (`Ctrl+Shift+D`), the always-offered `prs` and
-`outputs` panels (including their widths in responsive layout math), and their
-buttons beside Files and Changes.
+asset paths, the `nvim` command (`Ctrl+Shift+D`), the always-offered `prs`
+panel (including its width in responsive layout math), and its
+button beside Files and Changes.
 
 The agents block uses the shipped `sheet-side` (`part: "agents"`) mod directly;
 `alt-1`..`alt-9` bind to the built-in `agent.select:1`..`agent.select:9`
@@ -53,12 +53,11 @@ palette, and render those spans and change markers in the virtualized rows.
 The layout keeps the `changes` child ID, and the tab bar uses the shipped icon.
 
 `mods/dotfiles-prs/` is original code modeled on the shipped `changes` mod,
-not a clone of it. `mods/dotfiles-outputs/` is original code; its preview
-reader mirrors the shipped `files` mod's.
+not a clone of it.
 
 The layout points to the owned spaces, tabs, and Changes mods, keeps the
-shipped `sheet-side` (top, agents, footer) and `sheet-pane` mods, and adds
-`prs` and `outputs` children (all with `bare: true`) to the `panel-body` stack. The grouped sidebar
+shipped `sheet-side` (top, agents, footer) and `sheet-pane` mods, and adds a
+`prs` child (all with `bare: true`) to the `panel-body` stack. The grouped sidebar
 retains shipped Git refresh, machine state, worktree nesting, rows,
 menus, dragging, compact numbering, and shared colors. Its additions are
 `grouping.js`, row location fields, and collapsible owner section rendering.

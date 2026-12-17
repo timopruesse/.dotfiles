@@ -63,14 +63,13 @@ The installer copies only these owned resources:
 - `mods/dotfiles-tabs/main.js`, `sidebar.js`, `mod.json`, `foot-*.svg`, and `win-*.svg`
 - `mods/dotfiles-changes/main.js`, `diff.js`, and `mod.json`
 - `mods/dotfiles-prs/main.js`, `prs.js`, `mod.json`, and `pr.svg`
-- `mods/dotfiles-outputs/main.js`, `outputs.js`, `mod.json`, `outputs.svg`, and `diagram.svg`
 - `layouts/dotfiles-main.json`
 
 The custom layout is a snapshot of the shipped 0.1.19 main layout (rounded
 sheet surface, program-colored active tabs and pane headers, space color/letter
 marks, and layout Look options). Its spaces block uses the grouped sidebar mod,
 its tab bar uses the owned `sheet-tabs` clone, and its side panel stack uses
-the owned Changes panel and adds `prs` and `outputs` after it (all with
+the owned Changes panel and adds `prs` after it (all with
 `bare: true`). Sidebar top/agents/footer (`sheet-side`), pane headers
 (`sheet-pane`), menus, and Files continue to use the shipped mods. The custom
 mods have `place: "none"`, so installation does not dock another sidebar.
@@ -140,7 +139,7 @@ python3 -m unittest discover -s tests -p 'test_herdr_app_setup.py' -v
 node --test tests/test_herdr_app_*.mjs
 stage=$(mktemp -d)
 HERDR_APP_HOME="$stage" python3 home/setup_herdr_app.py
-for mod in dotfiles-spaces dotfiles-tabs dotfiles-changes dotfiles-prs dotfiles-outputs; do
+for mod in dotfiles-spaces dotfiles-tabs dotfiles-changes dotfiles-prs; do
   HERDR_APP_HOME="$stage" herdr-app check "$stage/mods/$mod"
 done
 ```
@@ -302,60 +301,6 @@ PRs (header, empty list, message box, and buttons render; a `"transparent"`
 background the host rejects was found and fixed there). The Files view, line
 comments, the unsent-review badges, and the nvim hand-off were not inspected
 live; open the panel on a checkout with an open PR to see them.
-
-## Outputs panel
-
-The owned tab bar adds an **Outputs** button after PRs. It lists what the
-focused pane's agent session produced beyond the checkout's changes, newest
-first:
-
-- **Diagrams** it drew: Mermaid, PlantUML, Graphviz (`dot`), and D2 fenced
-  blocks in its replies, the same blocks inside files it wrote, and whole
-  diagram files (`.mmd`, `.mermaid`, `.puml`, `.dot`, `.gv`, `.d2`). One row
-  per distinct diagram, named by its first line (`flowchart LR`,
-  `sequenceDiagram`, `@startuml`), with the file it lives in or "in a reply".
-  Click one to read its source; a Mermaid diagram also gets a **Render**
-  button that opens it in the Mermaid live editor (`mermaid.live`) with the
-  source carried in the URL hash, nothing uploaded.
-- **Artifacts** it published: click to open the `claude.ai` page through the
-  system browser (the WSL bridge below).
-- **Images** it wrote (`.png`, `.svg`, `.jpg`, ...): click to open with the
-  system viewer. Images on another machine are not opened.
-- **Files** it wrote or edited that Changes does not show: outside the
-  checkout, or inside it but ignored by git (`git check-ignore`, up to 300
-  paths). Click for a read-only preview (the Files panel's reader). Tracked
-  files in the checkout are left to Changes; a footer counts them.
-
-The panel reads the session transcript named by the terminal's
-`agent.transcript` label, with `agent.kind` (`claude` or `pi`) and
-`agent.session` beside it. Two small hooks set those labels through `hc label`
-on the terminal in `HC_TERMINAL_ID`, so they are exact per pane and survive
-`clear` and resume:
-
-- Claude Code: `~/.claude/hooks/hc-session-label.sh`, a `SessionStart` hook in
-  `.claude/settings.json`. It ignores sub-agents and never fails the session.
-- Pi: `~/.pi/agent/extensions/hc-session-label.ts`, linked by `setup_pi.py`,
-  on `session_start` and `agent_start`. Sessions without a file
-  (`pi --no-session`, the hc worker and reviewer templates) are skipped.
-
-Outside an hc terminal nothing is labelled and the panel says so. The
-transcript is narrowed with `grep` on the pane's machine before parsing (edit
-and publish tool records, artifact links, and assistant lines with a diagram
-fence), so remote spaces work through the same `exec` path as Changes;
-transcripts on a Windows host are not read yet. Claude Code rows come from the
-`Write`, `Edit`, `MultiEdit`, and `NotebookEdit` tool records, `Artifact`
-publish results, and assistant text; Pi rows from its `write` and `edit` tool
-calls and assistant text. Diagrams the agent only read (tool results) are not
-listed. Files changed through shell commands (heredocs, `sed`) do not appear.
-
-Verification so far: `herdr-app check` passes for the mod, node tests
-(`tests/test_herdr_app_outputs.mjs`) cover the label reader, the grep filter
-against real-shaped transcript lines (including diagram fences in replies,
-tool results, and request blobs), the parser for both agents (files, images,
-artifacts, diagrams in replies and written files, deduplication), the
-mermaid.live link, and the rendered panel (empty states, hiding tracked files
-with a count, diagram preview and Render, image open, errors), and
-`tests/test_hc_session_label.py` runs the Claude hook against a fake `hc`.
 
 ## Open WSL desktop web links in Windows
 

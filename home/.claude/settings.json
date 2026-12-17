@@ -98,21 +98,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "sh \"$HOME/.claude/hooks/hc-session-label.sh\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
@@ -194,11 +179,11 @@
   "enabledPlugins": {
     "chrome-devtools-mcp@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
-    "lua-lsp@claude-plugins-official": true,
+    "lua-lsp@claude-plugins-official": false,
     "vercel@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": false,
+    "gopls-lsp@claude-plugins-official": false,
     "ralph-loop@claude-plugins-official": true,
     "code-review@claude-plugins-official": false,
     "skill-creator@claude-plugins-official": false,
@@ -257,5 +242,34 @@
       "**Routine under this repo**: bun install/dev/build/check, npx cdk diff/deploy under infra/, bun run deploy:agent for ECR image push"
     ]
   },
-  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
+  "skillOverrides": {
+    "ai-seo": "off",
+    "diagnosing-bugs": "off",
+    "domain-cli": "off",
+    "gemini-api-dev": "off",
+    "godot-gdscript-patterns": "off",
+    "godot-optimization": "off",
+    "godot-ui": "off",
+    "handoff": "off",
+    "m10-performance": "off",
+    "product-brainstorming": "off",
+    "product-designer": "off",
+    "programmatic-seo": "off",
+    "prototype": "off",
+    "rust-async-patterns": "off",
+    "rust-best-practices": "off",
+    "seo": "off",
+    "seo-audit": "off",
+    "shadcn-ui": "off",
+    "tauri-v2": "off",
+    "teach": "off",
+    "triage": "off",
+    "tui-design": "off",
+    "ui-ux-pro-max": "off",
+    "writing-beats": "off",
+    "writing-fragments": "off",
+    "writing-shape": "off",
+    "zig-best-practices": "off"
+  }
 }
