@@ -161,3 +161,5 @@ fi
 # <<< machine_setup schedule hook <<<
 
 export GITHUB_PACKAGES_TOKEN=$(gh auth token)
+# Claude Code's github plugin sends this as its MCP bearer token.
+export GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_PACKAGES_TOKEN
