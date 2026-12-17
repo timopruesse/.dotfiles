@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude pane-context AWS hooks — beside managed herdr-agent-state.sh (do not edit that file).
+# Claude pane-context AWS hooks.
 # pre:  PreToolUse/Bash — inject AWS_PROFILE via updatedInput when needed
 # post: PostToolUse/PostToolUseFailure/Bash — parse profile from completed command
 set -u
