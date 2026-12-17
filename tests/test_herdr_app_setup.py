@@ -17,7 +17,8 @@ class HerdrAppSetupTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.home = Path(temporary.name)
+        # macOS temp dirs sit under the /var symlink; the installers reject symlinked parents.
+        self.home = Path(temporary.name).resolve()
         self.target = self.home / '.config/herdr-app'
         self.env = dict(os.environ, HOME=str(self.home))
         self.env.pop('HERDR_APP_HOME', None)

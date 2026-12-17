@@ -76,13 +76,14 @@ class WslBrowserRoutingTests(unittest.TestCase):
         windows = "\\\\wsl.localhost\\Ubuntu\\home\\test\\test file's.html"
         with patch.object(browser.subprocess, 'check_output', return_value=windows + '\n') as convert:
             script = self.windows_command(path)
-            convert.assert_called_once_with(['wslpath', '-aw', path], text=True)
+            convert.assert_called_once_with(['wslpath', '-aw', str(Path(path).resolve())], text=True)
         self.assertIn(windows.replace("'", "''"), script)
 
     def test_file_uri_is_decoded_before_conversion(self):
         with patch.object(browser.subprocess, 'check_output', return_value='C:\\file.html\n') as convert:
             self.windows_command('file:///home/test/test%20file%23%C3%BC.html')
-            convert.assert_called_once_with(['wslpath', '-aw', '/home/test/test file#ü.html'], text=True)
+            convert.assert_called_once_with(
+                ['wslpath', '-aw', str(Path('/home/test/test file#ü.html').resolve())], text=True)
 
     def test_relative_file_is_resolved(self):
         with patch.object(browser.subprocess, 'check_output', return_value='C:\\file.html\n') as convert:

@@ -67,7 +67,8 @@ class PiSetupTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.home = Path(self.temp.name)
+        # macOS temp dirs sit under the /var symlink; the installers reject symlinked parents.
+        self.home = Path(self.temp.name).resolve()
         self.agent = self.home / '.pi/agent'
         self.agent.mkdir(parents=True)
 
