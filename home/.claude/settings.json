@@ -20,7 +20,7 @@
       "serverName": "claude.ai Asana"
     },
     {
-      "serverName": "claude.ai Atlassian MCP"
+      "serverUrl": "https://mcp.atlassian.com/v1/*"
     },
     {
       "serverName": "claude.ai Attio"
@@ -183,6 +183,9 @@
       }
     ]
   },
+  "worktree": {
+    "baseRef": "fresh"
+  },
   "statusLine": {
     "type": "command",
     "command": "oh-my-posh claude --config ~/.config/ohmyposh/catppuccin.omp.json",
@@ -225,7 +228,6 @@
   "editorMode": "vim",
   "crossSessionInbound": "accept",
   "skipAutoPermissionPrompt": true,
-  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
   "autoMode": {
     "environment": [
       "### Org-wide",
@@ -254,5 +256,6 @@
       "**Org-specific CLIs**: bun (primary package manager/build tool, not npm/pnpm); `npx cdk` for infra; `npx tsc` for Fargate type-check",
       "**Routine under this repo**: bun install/dev/build/check, npx cdk diff/deploy under infra/, bun run deploy:agent for ECR image push"
     ]
-  }
+  },
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
 }
